@@ -12,7 +12,7 @@ struct JobListingView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text("Copy and paste the job listing you're applying for here.")
+            Text("Copy and paste the job description here.")
                 .foregroundStyle(.secondary)
 
             TextEditor(text: $jobListingContent)
@@ -25,8 +25,11 @@ struct JobListingView: View {
         }
         .navigationTitle("Job Listing")
         .toolbar {
-            NavigationLink("Next", destination: Text("Coming soon"))
-                .buttonStyle(.glassProminent)
+            NavigationLink(
+                "Next",
+                value: CreationDestination.processJobListing(listingContent: jobListingContent)
+            )
+            .buttonStyle(.glassProminent)
         }
         .padding([.horizontal, .bottom])
     }

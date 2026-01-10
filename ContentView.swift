@@ -1,12 +1,44 @@
 import SwiftUI
 
+class CreationEnvironment: ObservableObject {
+    @Published var navPath: [CreationDestination] = []
+
+    @Published var jobListingContent: AttributedString = ""
+    @Published var jobListingSkills: [String] = []
+    @Published var resumeContent: String = ""
+    @Published var skillToExperienceMapping: [String: String] = [:]
+}
+
+@MainActor
+enum CreationDestination: Hashable {
+    case jobListing
+    case processJobListing(listingContent: AttributedString)
+    case reviewJobSkills(jobSkills: [String])
+    case resume
+    case processResume(resumeContent: String)
+    case finalReview
+
+    @ViewBuilder
+    var computedDestination: some View {
+        switch self {
+        case .jobListing:
+            JobListingView()
+        case let .processJobListing(listingContent):
+            ProcessListingView(jobListingContent: listingContent)
+        default:
+            Text("Coming soon")
+        }
+    }
+}
+
 struct ContentView: View {
+    @StateObject private var creationEnvironment = CreationEnvironment()
     @State private var isShowingWelcome = true
 
     var body: some View {
         NavigationSplitView {} detail: {}
             .sheet(isPresented: $isShowingWelcome) {
-                NavigationView {
+                NavigationStack(path: $creationEnvironment.navPath) {
                     VStack {
                         Text("Welcome to\nCover Letter Helper")
                             .font(.title)
@@ -15,7 +47,7 @@ struct ContentView: View {
                         VStack {
                             NavigationLink(
                                 "Get Started",
-                                destination: JobListingView()
+                                value: CreationDestination.jobListing
                             )
                             .buttonStyle(.glassProminent)
 
@@ -24,8 +56,12 @@ struct ContentView: View {
                             }
                         }
                     }
+                    .navigationDestination(for: CreationDestination.self) { value in
+                        value.computedDestination
+                    }
                 }
                 .presentationDetents([.large])
+                .environmentObject(creationEnvironment)
             }
     }
 }
