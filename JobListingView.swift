@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct JobListingView: View {
-    @State private var jobListingContent: AttributedString = ""
+    @State private var jobListingContent = ""
 
     var body: some View {
         VStack(alignment: .leading) {

@@ -8,15 +8,57 @@
 import FoundationModels
 import SwiftUI
 
+@Generable
+struct JobSkillsResponse {
+    @Guide(
+        description: "The list of required skills and experiences. Should be empty if the given input is not a job description.",
+        .maximumCount(10)
+    )
+    let list: [String]
+}
+
 struct ProcessListingView: View {
+    private static let modelInstructions = "You are an expert career advisor who is given a job description. Provide the user with a list of skills and experiences required to succeed in this job. If the given input does not look like a job description, return an empty list."
+
     @EnvironmentObject private var creationEnvironment: CreationEnvironment
+    @State private var isShowingAlert = false
 
-    let jobListingContent: AttributedString
+    let jobListingContent: String
 
-    private func extractJobSkills() async -> [String]? {
-        // TODO:
-        try? await Task.sleep(for: .seconds(1))
-        return []
+    private func viewTask() async {
+        creationEnvironment.jobListingContent = jobListingContent
+
+        do {
+            let skills = try await extractJobSkills()
+            guard !skills.isEmpty else {
+                isShowingAlert = true
+                return
+            }
+
+            debugPrint(skills)
+            creationEnvironment.navPath.removeLast()
+            creationEnvironment.navPath.append(.reviewJobSkills(jobSkills: skills))
+        } catch {
+            print(error)
+            creationEnvironment.navPath.removeLast()
+        }
+    }
+
+    private func extractJobSkills() async throws -> [String] {
+        switch SystemLanguageModel.default.availability {
+        case .available:
+            print("LM available")
+        case let .unavailable(cause):
+            print("LM unavailable: \(cause)")
+        }
+
+        let session = LanguageModelSession(instructions: Self.modelInstructions)
+        let response = try await session.respond(
+            to: jobListingContent,
+            generating: JobSkillsResponse.self,
+            options: .init(temperature: 0.3)
+        )
+        return response.content.list
     }
 
     var body: some View {
@@ -26,22 +68,23 @@ struct ProcessListingView: View {
         }
         .interactiveDismissDisabled()
         .navigationBarBackButtonHidden()
-        .task {
-            creationEnvironment.jobListingContent = jobListingContent
-
-            if let skills = await extractJobSkills() {
-                creationEnvironment.navPath.removeLast()
-                creationEnvironment.navPath.append(.reviewJobSkills(jobSkills: skills))
-            } else {
+        .alert("Oops...", isPresented: $isShowingAlert) {
+            Button("Try Again") {
+                Task { await viewTask() }
+            }
+            Button("OK", role: .close) {
                 creationEnvironment.navPath.removeLast()
             }
+        } message: {
+            Text("The given text does not appear to be a job description. Please only enter job descriptions.")
         }
+        .task(viewTask)
     }
 }
 
 #Preview {
-    let content: AttributedString = """
-    # Backend Software Developer
+    let content = """
+    Backend Software Developer
 
     You’ll build and maintain backend systems that are fast, reliable, and boring in the best way. If your instinct is to ask “what breaks at scale?” before writing code, this role is for you.
 

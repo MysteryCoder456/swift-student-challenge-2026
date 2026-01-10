@@ -3,16 +3,16 @@ import SwiftUI
 class CreationEnvironment: ObservableObject {
     @Published var navPath: [CreationDestination] = []
 
-    @Published var jobListingContent: AttributedString = ""
+    @Published var jobListingContent = ""
     @Published var jobListingSkills: [String] = []
-    @Published var resumeContent: String = ""
+    @Published var resumeContent = ""
     @Published var skillToExperienceMapping: [String: String] = [:]
 }
 
 @MainActor
 enum CreationDestination: Hashable {
     case jobListing
-    case processJobListing(listingContent: AttributedString)
+    case processJobListing(listingContent: String)
     case reviewJobSkills(jobSkills: [String])
     case resume
     case processResume(resumeContent: String)
