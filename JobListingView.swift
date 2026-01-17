@@ -17,15 +17,26 @@ struct JobListingView: View {
             Text(
                 "Copy and paste the job description here (minimum \(Self.minContentLength) characters)."
             )
-                .foregroundStyle(.secondary)
+            .foregroundStyle(.secondary)
 
-            TextEditor(text: $jobListingContent)
-                .clipShape(.rect(cornerRadius: 18))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(.clear)
-                        .stroke(.secondary)
-                )
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $jobListingContent)
+
+                if jobListingContent.isEmpty {
+                    Text("We're looking for...")
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 8)
+                        .padding(.leading, 4)
+                        .allowsHitTesting(false)
+                }
+            }
+            .padding(4)
+            .clipShape(.rect(cornerRadius: 18))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18)
+                    .fill(.clear)
+                    .stroke(.secondary)
+            )
         }
         .navigationTitle("Job Listing")
         .toolbar {
