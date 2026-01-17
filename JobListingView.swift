@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct JobListingView: View {
+    private static let minContentLength: Int = 100
+
     @State private var jobListingContent = ""
 
     var body: some View {
         VStack(alignment: .leading) {
-            Text("Copy and paste the job description here.")
+            Text(
+                "Copy and paste the job description here (minimum \(Self.minContentLength) characters)."
+            )
                 .foregroundStyle(.secondary)
 
             TextEditor(text: $jobListingContent)
@@ -30,6 +34,7 @@ struct JobListingView: View {
                 value: CreationDestination.processJobListing(listingContent: jobListingContent)
             )
             .buttonStyle(.glassProminent)
+            .disabled(jobListingContent.count < Self.minContentLength)
         }
         .padding([.horizontal, .bottom])
     }
