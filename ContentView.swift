@@ -25,6 +25,8 @@ enum CreationDestination: Hashable {
             JobListingView()
         case let .processJobListing(listingContent):
             ProcessListingView(jobListingContent: listingContent)
+        case let .reviewJobSkills(jobSkills):
+            ReviewSkillsView(skills: jobSkills)
         default:
             Text("Coming soon")
         }
