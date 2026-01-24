@@ -10,6 +10,9 @@ import SwiftUI
 
 @Generable
 struct JobSkillsResponse {
+    @Guide(description: "Follow the format: Company Name - Position")
+    let name: String
+
     @Guide(
         description: "The list of required skills and experiences. Should be empty if the given input is not a job description.",
         .maximumCount(10)
@@ -30,21 +33,23 @@ struct ProcessListingView: View {
 
         do {
             let skills = try await extractJobSkills()
-            guard !skills.isEmpty else {
+            guard !skills.list.isEmpty else {
                 isShowingAlert = true
                 return
             }
 
+            creationEnvironment.newDocName = skills.name
+
             debugPrint(skills)
             creationEnvironment.navPath.removeLast()
-            creationEnvironment.navPath.append(.reviewJobSkills(jobSkills: skills))
+            creationEnvironment.navPath.append(.reviewJobSkills(jobSkills: skills.list))
         } catch {
             print(error)
             creationEnvironment.navPath.removeLast()
         }
     }
 
-    private func extractJobSkills() async throws -> [String] {
+    private func extractJobSkills() async throws -> JobSkillsResponse {
         switch SystemLanguageModel.default.availability {
         case .available:
             print("LM available")
@@ -58,7 +63,7 @@ struct ProcessListingView: View {
             generating: JobSkillsResponse.self,
             options: .init(temperature: 0.3)
         )
-        return response.content.list
+        return response.content
     }
 
     var body: some View {

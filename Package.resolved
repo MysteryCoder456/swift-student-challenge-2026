@@ -1,0 +1,15 @@
+{
+  "originHash" : "a32f73e27bc98b9d328c7a44c1f50956d46289ce5b0939eb02c84143eb81e6d5",
+  "pins" : [
+    {
+      "identity" : "filepicker",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/markrenaud/FilePicker",
+      "state" : {
+        "revision" : "720f8cb5ca0c0efc982ed381afc84ba3e8b3214e",
+        "version" : "1.0.1"
+      }
+    }
+  ],
+  "version" : 3
+}

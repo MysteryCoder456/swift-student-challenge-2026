@@ -34,11 +34,16 @@ let package = Package(
             ]
         ),
     ],
+    dependencies: [
+        .package(url: "https://github.com/markrenaud/FilePicker", "1.0.1" ..< "2.0.0"),
+    ],
     targets: [
         .executableTarget(
             name: "AppModule",
+            dependencies: [
+                .product(name: "FilePicker", package: "filepicker"),
+            ],
             path: "."
         ),
-    ],
-    swiftLanguageModes: [.version("6")]
+    ]
 )

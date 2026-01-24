@@ -3,10 +3,10 @@ import SwiftUI
 class CreationEnvironment: ObservableObject {
     @Published var navPath: [CreationDestination] = []
 
+    @Published var newDocName = ""
     @Published var jobListingContent = ""
     @Published var jobListingSkills: [String] = []
     @Published var resumeContent = ""
-    @Published var skillToExperienceMapping: [String: String] = [:]
 }
 
 @MainActor
@@ -27,8 +27,12 @@ enum CreationDestination: Hashable {
             ProcessListingView(jobListingContent: listingContent)
         case let .reviewJobSkills(jobSkills):
             ReviewSkillsView(skills: jobSkills)
-        default:
-            Text("Coming soon")
+        case .resume:
+            ResumeView()
+        case let .processResume(resumeContent: resumeContent):
+            ProcessResumeView(resumeContent: resumeContent)
+        case .finalReview:
+            FinalReviewView()
         }
     }
 }
