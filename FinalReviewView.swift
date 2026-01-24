@@ -9,6 +9,7 @@ import SwiftData
 import SwiftUI
 
 struct FinalReviewView: View {
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var creationEnvironment: CreationEnvironment
 
@@ -20,6 +21,7 @@ struct FinalReviewView: View {
             resumeContent: creationEnvironment.resumeContent
         )
         context.insert(newDoc)
+        dismiss()
     }
 
     var body: some View {
