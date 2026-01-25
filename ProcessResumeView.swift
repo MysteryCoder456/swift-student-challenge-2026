@@ -16,6 +16,8 @@ struct ProcessResumeView: View {
     private func viewTask() async {
         try? await Task.sleep(for: .seconds(1))
         creationEnvironment.resumeContent = resumeContent
+
+        creationEnvironment.navPath.removeLast(1)
         creationEnvironment.navPath.append(.finalReview)
     }
 

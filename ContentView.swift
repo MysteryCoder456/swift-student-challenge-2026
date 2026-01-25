@@ -1,6 +1,8 @@
+import SwiftData
 import SwiftUI
 
 class CreationEnvironment: ObservableObject {
+    @AppStorage("showing.welcome") var isShowingWelcome: Bool = false
     @Published var navPath: [CreationDestination] = []
 
     @Published var newDocName = ""
@@ -38,36 +40,73 @@ enum CreationDestination: Hashable {
 }
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var context
+
     @StateObject private var creationEnvironment = CreationEnvironment()
-    @State private var isShowingWelcome = true
+
+    @Query(sort: \Document.createdOn, order: .reverse) private var documents: [Document]
+    @State private var selectedDocument: Document?
 
     var body: some View {
-        NavigationSplitView {} detail: {}
-            .sheet(isPresented: $isShowingWelcome) {
-                NavigationStack(path: $creationEnvironment.navPath) {
-                    VStack {
-                        Text("Welcome to\nCover Letter Helper")
-                            .font(.title)
-                            .multilineTextAlignment(.center)
-
-                        VStack {
-                            NavigationLink(
-                                "Get Started",
-                                value: CreationDestination.jobListing
-                            )
-                            .buttonStyle(.glassProminent)
-
-                            Button("Browse") {
-                                isShowingWelcome = false
+        NavigationSplitView {
+            Group {
+                if documents.isEmpty {
+                    ContentUnavailableView("No Documents Found", systemImage: "document.fill")
+                        .foregroundStyle(.secondary)
+                } else {
+                    List(documents, selection: $selectedDocument) { doc in
+                        VStack(alignment: .leading) {
+                            Text(doc.name)
+                            Text(doc.createdOn.formatted())
+                                .foregroundStyle(.secondary)
+                        }
+                        .swipeActions(allowsFullSwipe: false) {
+                            Button("Delete", role: .destructive) {
+                                context.delete(doc)
+                                try? context.save()
                             }
                         }
                     }
-                    .navigationDestination(for: CreationDestination.self) { value in
-                        value.computedDestination
+                }
+            }
+            .toolbar {
+                Button("Create Document", systemImage: "plus") {
+                    creationEnvironment.isShowingWelcome = true
+                }
+            }
+        } detail: {
+            if let selectedDocument {
+                Text("Selected \(selectedDocument.name)")
+            } else {
+                ContentUnavailableView("No Document Selected", systemImage: "pencil.line")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .sheet(isPresented: $creationEnvironment.isShowingWelcome) {
+            NavigationStack(path: $creationEnvironment.navPath) {
+                VStack {
+                    Text("Welcome to\nCover Letter Helper")
+                        .font(.title)
+                        .multilineTextAlignment(.center)
+
+                    VStack {
+                        NavigationLink(
+                            "Get Started",
+                            value: CreationDestination.jobListing
+                        )
+                        .buttonStyle(.glassProminent)
+
+                        Button("Browse") {
+                            creationEnvironment.isShowingWelcome = false
+                        }
                     }
                 }
-                .presentationDetents([.large])
-                .environmentObject(creationEnvironment)
+                .navigationDestination(for: CreationDestination.self) { value in
+                    value.computedDestination
+                }
             }
+            .presentationDetents([.large])
+            .environmentObject(creationEnvironment)
+        }
     }
 }

@@ -1,10 +1,46 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct MyApp: App {
+    private let modelContainer: ModelContainer
+
+    init() {
+        let isRunningInPreviews = ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] == "1"
+
+        let config = ModelConfiguration(isStoredInMemoryOnly: isRunningInPreviews)
+        let container = try! ModelContainer(
+            for: Document.self,
+            configurations: config
+        )
+
+        // Insert preview data
+        if isRunningInPreviews {
+            let doc1 = Document(
+                name: "Cover Letter 1",
+                jobListingContent: "Job Listing",
+                jobListingSkills: ["Being good at job", "Begin job at good"],
+                resumeContent: "John Doe's Resume"
+            )
+            doc1.createdOn = doc1.createdOn.addingTimeInterval(-5000)
+            container.mainContext.insert(doc1)
+
+            let doc2 = Document(
+                name: "Cover Letter 2",
+                jobListingContent: "Another Job Listing",
+                jobListingSkills: ["Do not have skill issues", "Begin smart"],
+                resumeContent: "John Doe's Resume"
+            )
+            container.mainContext.insert(doc2)
+        }
+
+        modelContainer = container
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .modelContainer(modelContainer)
         }
     }
 }

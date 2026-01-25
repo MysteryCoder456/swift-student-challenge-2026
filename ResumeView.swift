@@ -12,9 +12,11 @@ import SwiftUI
 struct ResumeView: View {
     @EnvironmentObject private var creationEnvironment: CreationEnvironment
 
+    @State private var isShowingFilePicker = false
     @State private var isShowingAlert = false
     @State private var alertContent = ""
 
+    // FIXME: FilePicker callback isn't called on macOS
     private func onResumePicked(_ urls: [URL]) {
         guard let url = urls.first else { return }
         guard let doc = PDFDocument(url: url) else {
@@ -41,23 +43,27 @@ struct ResumeView: View {
                     Spacer()
                 }
 
-                Text("Pick out a resume that aligns with the job you're applying for (PDFs only).")
+                Text("Pick out a résumé that aligns with the job you're applying for (PDFs only).")
                     .foregroundStyle(.secondary)
             }
 
             Spacer()
-            FilePicker(
-                types: [.pdf],
-                allowMultiple: false,
-                title: "Pick Résumé",
-                onPicked: onResumePicked
-            )
+            Button("Pick Résumé") {
+                isShowingFilePicker = true
+            }
             Spacer()
         }
-        .navigationTitle("Resume")
+        .navigationTitle("Résumé")
         .padding(.horizontal)
         .alert("Oops...", isPresented: $isShowingAlert) {} message: {
             Text(alertContent)
+        }
+        .sheet(isPresented: $isShowingFilePicker) {
+            FilePickerUIRepresentable(
+                types: [.pdf],
+                allowMultiple: false,
+                onPicked: onResumePicked
+            )
         }
     }
 }
