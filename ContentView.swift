@@ -45,7 +45,7 @@ struct ContentView: View {
     @StateObject private var creationEnvironment = CreationEnvironment()
 
     @Query(sort: \Document.createdOn, order: .reverse) private var documents: [Document]
-    @State private var selectedDocument: Document?
+    @State private var selectedDocumentId: Document.ID?
 
     var body: some View {
         NavigationSplitView {
@@ -54,7 +54,7 @@ struct ContentView: View {
                     ContentUnavailableView("No Documents Found", systemImage: "document.fill")
                         .foregroundStyle(.secondary)
                 } else {
-                    List(documents, selection: $selectedDocument) { doc in
+                    List(documents, selection: $selectedDocumentId) { doc in
                         VStack(alignment: .leading) {
                             Text(doc.name)
                             Text(doc.createdOn.formatted())
@@ -75,8 +75,8 @@ struct ContentView: View {
                 }
             }
         } detail: {
-            if let selectedDocument {
-                Text("Selected \(selectedDocument.name)")
+            if let selectedDocumentId {
+                DocumentDetailView(documentId: selectedDocumentId)
             } else {
                 ContentUnavailableView("No Document Selected", systemImage: "pencil.line")
                     .foregroundStyle(.secondary)

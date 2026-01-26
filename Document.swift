@@ -10,6 +10,8 @@ import SwiftData
 
 @Model
 class Document {
+    typealias ID = UUID
+
     @Attribute(.unique) var id: UUID
     var name: String
     var createdOn: Date
