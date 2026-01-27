@@ -17,7 +17,8 @@ struct FinalReviewView: View {
             name: creationEnvironment.newDocName,
             jobListingContent: creationEnvironment.jobListingContent,
             jobListingSkills: creationEnvironment.jobListingSkills,
-            resumeContent: creationEnvironment.resumeContent
+            resumeContent: creationEnvironment.resumeContent,
+            writingSuggestions: creationEnvironment.writingSuggestions
         )
         context.insert(newDoc)
 

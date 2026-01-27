@@ -25,7 +25,10 @@ struct DocumentDetailView: View {
     var body: some View {
         Group {
             if let document {
-                Text("Viewing \(document.name)")
+//                Text("Viewing \(document.name)")
+                List(document.writingSuggestions, id: \.self) { sugg in
+                    Text(sugg)
+                }
             } else {
                 ProgressView()
             }
@@ -43,7 +46,8 @@ struct DocumentDetailView: View {
         name: "Cover Letter 1",
         jobListingContent: "",
         jobListingSkills: [],
-        resumeContent: ""
+        resumeContent: "",
+        writingSuggestions: []
     )
     context.insert(doc)
     try? context.save()

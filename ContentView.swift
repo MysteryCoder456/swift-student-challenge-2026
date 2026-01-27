@@ -9,6 +9,7 @@ class CreationEnvironment: ObservableObject {
     @Published var jobListingContent = ""
     @Published var jobListingSkills: [String] = []
     @Published var resumeContent = ""
+    @Published var writingSuggestions: [String] = []
 }
 
 @MainActor

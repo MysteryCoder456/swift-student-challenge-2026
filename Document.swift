@@ -19,6 +19,7 @@ class Document {
     var jobListingContent: String
     var jobListingSkills: [String]
     var resumeContent: String
+    var writingSuggestions: [String]
 
     var draftedContent: AttributedString
 
@@ -26,7 +27,8 @@ class Document {
         name: String,
         jobListingContent: String,
         jobListingSkills: [String],
-        resumeContent: String
+        resumeContent: String,
+        writingSuggestions: [String]
     ) {
         id = UUID()
         self.name = name
@@ -35,6 +37,7 @@ class Document {
         self.jobListingContent = jobListingContent
         self.jobListingSkills = jobListingSkills
         self.resumeContent = resumeContent
+        self.writingSuggestions = writingSuggestions
 
         draftedContent = "Edit me!"
     }

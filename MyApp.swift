@@ -20,7 +20,8 @@ struct MyApp: App {
                 name: "Cover Letter 1",
                 jobListingContent: "Job Listing",
                 jobListingSkills: ["Being good at job", "Begin job at good"],
-                resumeContent: "John Doe's Resume"
+                resumeContent: "John Doe's Resume",
+                writingSuggestions: ["Talk about your success at being good"]
             )
             doc1.createdOn = doc1.createdOn.addingTimeInterval(-5000)
             container.mainContext.insert(doc1)
@@ -29,7 +30,8 @@ struct MyApp: App {
                 name: "Cover Letter 2",
                 jobListingContent: "Another Job Listing",
                 jobListingSkills: ["Do not have skill issues", "Begin smart"],
-                resumeContent: "John Doe's Resume"
+                resumeContent: "John Doe's Resume",
+                writingSuggestions: ["Talk about your success at being smart"]
             )
             container.mainContext.insert(doc2)
         }
