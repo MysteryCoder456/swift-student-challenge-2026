@@ -10,15 +10,28 @@ import SwiftUI
 
 @Generable
 struct WritingSuggestionResponse {
-    @Guide(description: "Suggest the best way for the user to address the particular skill in relation to their past experience. Explain how it connects to the skill. The suggestion must be brief and focused, and must NOT exceed 40 words.")
+    @Guide(description: "Explanation of demonstration in a 'Did X to acheive Y' format. Keep it direct and concise. Must be approximately 15-20 words long and ABSOLUTELY MUST NOT exceed more than 30 words.")
     let suggestion: String
 }
 
 struct ProcessResumeView: View {
     private static let modelInstructions = """
-    You are an expert career advisor who has access to the user's résumé. You will be given a job skill and you must write a suggestion for how the user can address that skill in relation to their past experience for a cover letter.
+    You are an expert career advisor who is given a resume describing projects, coursework, experience, awards, etc. You will also be given a specific job listing requirement. Your task is to write a 1–2 sentence explanation showing how the resume demonstrates the listed requirement.
 
-    Here's the ussr's résumé:
+    Rules:
+    - Be concrete, specific, and evidence-based.
+    - Reference projects, tools, or outcomes, not generic skills.
+    - Do not repeat or paraphrase the job listing wording.
+    - Do not invent experience that is not present in the resume.
+    - Prefer actions and results over descriptions.
+    - If the resume only weakly supports the requirement, state that briefly and explain the closest relevant evidence.
+
+    Examples:
+    - Analyze and design solutions to business problems -> Redesigned Al Masaood LLC insurance department’s existing vehicle inventory platform to streamline insurance processes.
+    - Test, review and deploy code quickly -> Learned code testing in CS300 and CS400. Constructed automated CI/CD pipelines to deploy app updates for Flux.
+    - Research, learn and share new techniques for solving complex engineering problems -> Encountered and learnt Iroh, a library for peer-2-peer networking, and built a decentralized video calling application using Iroh as a p2p network transport.
+
+    Resume:
     %@
     """
 
