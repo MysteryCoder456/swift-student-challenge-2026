@@ -8,11 +8,25 @@
 import SwiftData
 import SwiftUI
 
+struct SuggestionTableData: Identifiable {
+    let skill: String
+    let suggestion: String
+
+    let id = UUID()
+}
+
 struct DocumentDetailView: View {
     @Environment(\.modelContext) private var context
     @State private var document: Document?
 
     let documentId: Document.ID
+
+    private var tableRows: [SuggestionTableData]? {
+        guard let document else { return nil }
+
+        return zip(document.jobListingSkills, document.writingSuggestions)
+            .map { SuggestionTableData(skill: $0, suggestion: $1) }
+    }
 
     private func fetchDocument() async {
         var query = FetchDescriptor<Document>(predicate: #Predicate { $0.id == documentId })
@@ -24,10 +38,20 @@ struct DocumentDetailView: View {
 
     var body: some View {
         Group {
-            if let document {
-//                Text("Viewing \(document.name)")
-                List(document.writingSuggestions, id: \.self) { sugg in
-                    Text(sugg)
+            if let tableRows {
+                Table(of: SuggestionTableData.self) {
+                    TableColumn("Skill") { data in
+                        Text(data.skill)
+                            .lineLimit(5)
+                    }
+                    TableColumn("Writing Suggestion") { data in
+                        Text(data.suggestion)
+                            .lineLimit(5)
+                    }
+                } rows: {
+                    ForEach(tableRows) { data in
+                        TableRow(data)
+                    }
                 }
             } else {
                 ProgressView()

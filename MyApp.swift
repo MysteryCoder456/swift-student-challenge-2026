@@ -31,7 +31,7 @@ struct MyApp: App {
                 jobListingContent: "Another Job Listing",
                 jobListingSkills: ["Do not have skill issues", "Begin smart"],
                 resumeContent: "John Doe's Resume",
-                writingSuggestions: ["Talk about your success at being smart"]
+                writingSuggestions: ["Talk about your success at being smart", "Got stellar grades in Calculus 1, 2 and 3, and in linear algebra and matrix class."]
             )
             container.mainContext.insert(doc2)
         }
