@@ -7,6 +7,49 @@
 
 import SwiftData
 import SwiftUI
+import TipKit
+
+struct SuggestionTableTip: Tip {
+    var title: Text {
+        Text("Writing Suggestions")
+    }
+
+    var message: Text? {
+        Text("View personalized writing points tailored to your résumé")
+    }
+
+    var image: Image? {
+        Image(systemName: "text.quote")
+    }
+}
+
+struct DocumentTitleTip: Tip {
+    var title: Text {
+        Text("Document Title")
+    }
+
+    var message: Text? {
+        Text("Edit the document's title to better reflect its purpose")
+    }
+
+    var image: Image? {
+        Image(systemName: "rectangle.and.pencil.and.ellipsis")
+    }
+}
+
+struct DraftContentTip: Tip {
+    var title: Text {
+        Text("Begin Writing")
+    }
+
+    var message: Text? {
+        Text("Start drafting your cover letter here")
+    }
+
+    var image: Image? {
+        Image(systemName: "pencil.and.scribble")
+    }
+}
 
 struct SuggestionTableData: Identifiable {
     let skill: String
@@ -20,6 +63,11 @@ struct DocumentDetailView: View {
 
     @State private var document: Document?
     @State private var isShowingSuggestions = false
+    @State private var tipGroup = TipGroup(.ordered) {
+        SuggestionTableTip()
+        DocumentTitleTip()
+        DraftContentTip()
+    }
 
     let documentId: Document.ID
 
@@ -58,25 +106,40 @@ struct DocumentDetailView: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Group {
-                if let documentName {
-                    TextField("Document Title", text: documentName)
-                        .font(.title)
-                        .bold()
-                }
-
-                if let draftedContent {
-                    TextEditor(text: draftedContent)
-                        .padding(.horizontal, -4)
-                }
+            if let documentName {
+                TextField("Document Title", text: documentName)
+                    .font(.largeTitle)
+                    .bold()
+                    .popoverTip(
+                        tipGroup.currentTip as? DocumentTitleTip,
+                        arrowEdge: .top
+                    )
             }
-            .padding(.horizontal)
-            .padding(.top)
+
+            if let draftedContent {
+                TextEditor(text: draftedContent)
+                    .padding(.horizontal, -4)
+                    .popoverTip(
+                        tipGroup.currentTip as? DraftContentTip,
+                        arrowEdge: .bottom
+                    )
+            }
         }
+        .padding(.horizontal)
+        .padding(.top)
         .toolbar {
             Button("Show Suggestion Table", systemImage: "info") {
                 isShowingSuggestions = true
+
+                if let tip = tipGroup.currentTip as? SuggestionTableTip {
+                    tip.invalidate(reason: .actionPerformed)
+                }
             }
+            .buttonStyle(.plain)
+            .popoverTip(
+                tipGroup.currentTip as? SuggestionTableTip,
+                arrowEdge: .top
+            )
         }
         .sheet(isPresented: $isShowingSuggestions) {
             if let tableRows {

@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import TipKit
 
 @main
 struct MyApp: App {
@@ -43,6 +44,17 @@ struct MyApp: App {
         WindowGroup {
             ContentView()
                 .modelContainer(modelContainer)
+                .task {
+                    do {
+                        #if DEBUG
+                            try Tips.resetDatastore()
+                        #endif
+
+                        try Tips.configure()
+                    } catch {
+                        print("Failed to initialize TipKit: \(error.localizedDescription)")
+                    }
+                }
         }
     }
 }

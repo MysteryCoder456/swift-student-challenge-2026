@@ -39,6 +39,6 @@ class Document {
         self.resumeContent = resumeContent
         self.writingSuggestions = writingSuggestions
 
-        draftedContent = "Edit me!"
+        draftedContent = "Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque."
     }
 }
