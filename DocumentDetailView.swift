@@ -17,7 +17,9 @@ struct SuggestionTableData: Identifiable {
 
 struct DocumentDetailView: View {
     @Environment(\.modelContext) private var context
+
     @State private var document: Document?
+    @State private var isShowingSuggestions = false
 
     let documentId: Document.ID
 
@@ -26,6 +28,24 @@ struct DocumentDetailView: View {
 
         return zip(document.jobListingSkills, document.writingSuggestions)
             .map { SuggestionTableData(skill: $0, suggestion: $1) }
+    }
+
+    private var documentName: Binding<String>? {
+        guard let document else { return nil }
+        return Binding {
+            document.name
+        } set: {
+            document.name = $0
+        }
+    }
+
+    private var draftedContent: Binding<AttributedString>? {
+        guard let document else { return nil }
+        return Binding {
+            document.draftedContent
+        } set: {
+            document.draftedContent = $0
+        }
     }
 
     private func fetchDocument() async {
@@ -37,7 +57,28 @@ struct DocumentDetailView: View {
     }
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading) {
+            Group {
+                if let documentName {
+                    TextField("Document Title", text: documentName)
+                        .font(.title)
+                        .bold()
+                }
+
+                if let draftedContent {
+                    TextEditor(text: draftedContent)
+                        .padding(.horizontal, -4)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.top)
+        }
+        .toolbar {
+            Button("Show Suggestion Table", systemImage: "info") {
+                isShowingSuggestions = true
+            }
+        }
+        .sheet(isPresented: $isShowingSuggestions) {
             if let tableRows {
                 Table(of: SuggestionTableData.self) {
                     TableColumn("Skill") { data in
@@ -53,6 +94,8 @@ struct DocumentDetailView: View {
                         TableRow(data)
                     }
                 }
+                .padding(.top, 2)
+                .frame(minWidth: 600, minHeight: 600)
             } else {
                 ProgressView()
             }
