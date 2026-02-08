@@ -20,7 +20,10 @@ struct MyApp: App {
             let doc1 = Document(
                 name: "Cover Letter 1",
                 jobListingContent: "Job Listing",
-                jobListingSkills: ["Being good at job", "Being job at good"],
+                jobListingRequirements: [
+                    Requirement(description: "Being good at job", priority: .high),
+                    Requirement(description: "Being job at good", priority: .medium)
+                ],
                 resumeContent: "John Doe's Resume",
                 writingSuggestions: ["Talk about your success at being good"]
             )
@@ -30,7 +33,10 @@ struct MyApp: App {
             let doc2 = Document(
                 name: "Cover Letter 2",
                 jobListingContent: "Another Job Listing",
-                jobListingSkills: ["Do not have skill issues", "Being smart"],
+                jobListingRequirements: [
+                    Requirement(description: "Be smart", priority: .high),
+                    Requirement(description: "Do not have skill issues", priority: .low)
+                ],
                 resumeContent: "John Doe's Resume",
                 writingSuggestions: ["Talk about your success at being smart", "Got stellar grades in Calculus 1, 2 and 3, and in linear algebra and matrix class."]
             )

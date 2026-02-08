@@ -67,8 +67,11 @@ struct ProcessResumeView: View {
         let session = LanguageModelSession(instructions: prompt)
 
         var suggestions: [String] = []
-        for skill in creationEnvironment.jobListingSkills {
-            let sugg = try? await generateWritingSuggestion(for: skill, session: session)
+        for skill in creationEnvironment.jobListingRequirements {
+            let sugg = try? await generateWritingSuggestion(
+                for: skill.description,
+                session: session
+            )
             suggestions.append(sugg ?? "N/A")
         }
         creationEnvironment.writingSuggestions = suggestions

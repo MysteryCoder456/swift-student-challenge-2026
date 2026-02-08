@@ -7,7 +7,7 @@ class CreationEnvironment: ObservableObject {
 
     @Published var newDocName = ""
     @Published var jobListingContent = ""
-    @Published var jobListingSkills: [String] = []
+    @Published var jobListingRequirements: [Requirement] = []
     @Published var resumeContent = ""
     @Published var writingSuggestions: [String] = []
 }
@@ -16,7 +16,7 @@ class CreationEnvironment: ObservableObject {
 enum CreationDestination: Hashable {
     case jobListing
     case processJobListing(listingContent: String)
-    case reviewJobSkills(jobSkills: [String])
+    case reviewJobSkills(jobSkills: [Requirement])
     case resume
     case processResume(resumeContent: String)
     case finalReview

@@ -10,22 +10,30 @@ import SwiftUI
 struct ReviewSkillsView: View {
     @EnvironmentObject private var creationEnvironment: CreationEnvironment
 
-    @State var skills: [String]
+    @State var skills: [Requirement]
 
     var body: some View {
         List {
             Section {
                 ForEach(Array(skills.enumerated()), id: \.offset) { i, skill in
-                    TextField("Skill", text: Binding(get: { skill }, set: { skills[i] = $0 }))
+                    TextField(
+                        "Skill",
+                        text: Binding {
+                            skill.description
+                        } set: {
+                            skills[i].description = $0
+                        })
                 }
             } header: {
-                Text("These are some skills extracted from the job listing. Feel free to edit these. We're going to match these up with your own experiences and skills.")
+                Text(
+                    "These are some skills extracted from the job listing. Feel free to edit these. We're going to match these up with your own experiences and skills."
+                )
             }
         }
         .navigationTitle("Review Job Skills")
         .toolbar {
             Button("Next") {
-                creationEnvironment.jobListingSkills = skills
+                creationEnvironment.jobListingRequirements = skills
                 creationEnvironment.navPath.append(.resume)
             }
             .buttonStyle(.glassProminent)
@@ -36,6 +44,13 @@ struct ReviewSkillsView: View {
 
 #Preview {
     NavigationStack {
-        ReviewSkillsView(skills: ["Develop and maintain performant software", "Interact with multi-disciplinary teams", "Be able to effectively communicate and explain technical decisions to non-technical staff"])
+        ReviewSkillsView(skills: [
+            Requirement(description: "Develop and maintain performant software", priority: .high),
+            Requirement(description: "Interact with multi-disciplinary teams", priority: .medium),
+            Requirement(
+                description:
+                    "Be able to effectively communicate and explain technical decisions to non-technical staff",
+                priority: .medium),
+        ])
     }
 }

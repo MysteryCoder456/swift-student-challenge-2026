@@ -14,10 +14,10 @@ struct JobSkillsResponse {
     let name: String
 
     @Guide(
-        description: "The list of required skills and experiences. Should be empty if the given input is not a job description.",
+        description: "The list of required skills and experiences sorted from highest priority to lowest. Should be empty if the given input is not a job description.",
         .maximumCount(10)
     )
-    let list: [String]
+    let list: [Requirement]
 }
 
 struct ProcessListingView: View {

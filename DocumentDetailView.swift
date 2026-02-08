@@ -52,7 +52,7 @@ struct DraftContentTip: Tip {
 }
 
 struct SuggestionTableData: Identifiable {
-    let skill: String
+    let skill: Requirement
     let suggestion: String
 
     let id = UUID()
@@ -74,7 +74,10 @@ struct DocumentDetailView: View {
     private var tableRows: [SuggestionTableData]? {
         guard let document else { return nil }
 
-        return zip(document.jobListingSkills, document.writingSuggestions)
+        return zip(
+            document.jobListingRequirements,
+            document.writingSuggestions
+        )
             .map { SuggestionTableData(skill: $0, suggestion: $1) }
     }
 
@@ -145,7 +148,7 @@ struct DocumentDetailView: View {
             if let tableRows {
                 Table(of: SuggestionTableData.self) {
                     TableColumn("Skill") { data in
-                        Text(data.skill)
+                        Text(data.skill.description)
                             .lineLimit(5)
                     }
                     TableColumn("Writing Suggestion") { data in
@@ -175,7 +178,7 @@ struct DocumentDetailView: View {
     let doc = Document(
         name: "Cover Letter 1",
         jobListingContent: "",
-        jobListingSkills: [],
+        jobListingRequirements: [],
         resumeContent: "",
         writingSuggestions: []
     )

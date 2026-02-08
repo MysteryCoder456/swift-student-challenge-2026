@@ -17,7 +17,7 @@ class Document {
     var createdOn: Date
 
     var jobListingContent: String
-    var jobListingSkills: [String]
+    var jobListingRequirements: [Requirement]
     var resumeContent: String
     var writingSuggestions: [String]
 
@@ -26,7 +26,7 @@ class Document {
     init(
         name: String,
         jobListingContent: String,
-        jobListingSkills: [String],
+        jobListingRequirements: [Requirement],
         resumeContent: String,
         writingSuggestions: [String]
     ) {
@@ -35,7 +35,7 @@ class Document {
         createdOn = Date.now
 
         self.jobListingContent = jobListingContent
-        self.jobListingSkills = jobListingSkills
+        self.jobListingRequirements = jobListingRequirements
         self.resumeContent = resumeContent
         self.writingSuggestions = writingSuggestions
 

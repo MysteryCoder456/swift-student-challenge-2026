@@ -16,7 +16,7 @@ struct FinalReviewView: View {
         let newDoc = Document(
             name: creationEnvironment.newDocName,
             jobListingContent: creationEnvironment.jobListingContent,
-            jobListingSkills: creationEnvironment.jobListingSkills,
+            jobListingRequirements: creationEnvironment.jobListingRequirements,
             resumeContent: creationEnvironment.resumeContent,
             writingSuggestions: creationEnvironment.writingSuggestions
         )
