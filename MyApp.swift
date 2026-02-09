@@ -52,9 +52,9 @@ struct MyApp: App {
                 .modelContainer(modelContainer)
                 .task {
                     do {
-                        #if DEBUG
-                            try Tips.resetDatastore()
-                        #endif
+//                        #if DEBUG
+//                            try Tips.resetDatastore()
+//                        #endif
 
                         try Tips.configure()
                     } catch {
