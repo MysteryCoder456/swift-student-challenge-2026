@@ -15,7 +15,7 @@ struct SuggestionTableTip: Tip {
     }
 
     var message: Text? {
-        Text("View personalized writing points tailored to your résumé")
+        Text("View personalized writing points tailored to your résumé.")
     }
 
     var image: Image? {
@@ -23,17 +23,17 @@ struct SuggestionTableTip: Tip {
     }
 }
 
-struct DocumentTitleTip: Tip {
+struct CoverageAnalysisTip: Tip {
     var title: Text {
-        Text("Document Title")
+        Text("Draft Analysis")
     }
 
     var message: Text? {
-        Text("Edit the document's title to better reflect its purpose")
+        Text("Check your draft for job requirement coverage. You can only use this once you start writing.")
     }
 
     var image: Image? {
-        Image(systemName: "rectangle.and.pencil.and.ellipsis")
+        Image(systemName: "chart.bar.fill", variableValue: 0.5)
     }
 }
 
@@ -43,7 +43,7 @@ struct DraftContentTip: Tip {
     }
 
     var message: Text? {
-        Text("Start drafting your cover letter here")
+        Text("Start drafting your cover letter below. You can also change the document title above.")
     }
 
     var image: Image? {
@@ -62,11 +62,17 @@ struct DocumentDetailView: View {
     @Environment(\.modelContext) private var context
 
     @State private var document: Document?
+    @State private var coverageAnalyzer: CoverageAnalyzer?
+
     @State private var isShowingSuggestions = false
-    @State private var tipGroup = TipGroup(.ordered) {
+
+    @State private var isShowingCoverageAnalysis = false
+    @State private var coverageAnalysisTask: Task<Void, Never>?
+    @State private var isCoverageAnalysisInProgress = false
+
+    @State private var toolbarTips = TipGroup(.ordered) {
         SuggestionTableTip()
-        DocumentTitleTip()
-        DraftContentTip()
+        CoverageAnalysisTip()
     }
 
     let documentId: Document.ID
@@ -78,7 +84,7 @@ struct DocumentDetailView: View {
             document.jobListingRequirements,
             document.writingSuggestions
         )
-            .map { SuggestionTableData(skill: $0, suggestion: $1) }
+        .map { SuggestionTableData(skill: $0, suggestion: $1) }
     }
 
     private var documentName: Binding<String>? {
@@ -99,12 +105,42 @@ struct DocumentDetailView: View {
         }
     }
 
-    private func fetchDocument() async {
+    private var isEligibleForAnalysis: Bool {
+        (document?.draftedContent.characters.count ?? 0) >= 100
+    }
+
+    private func fetchDocument() {
         var query = FetchDescriptor<Document>(predicate: #Predicate { $0.id == documentId })
         query.fetchLimit = 1
 
-        let results = try? context.fetch(query)
-        document = results?.first
+        let results = try! context.fetch(query)
+
+        if let document = results.first {
+            self.document = document
+            coverageAnalyzer = CoverageAnalyzer(jobRequirements: document.jobListingRequirements)
+        }
+    }
+
+    private func initiateDraftAnalysis() {
+        guard let coverageAnalyzer, let document else { return }
+
+        let plainTextContent = String(document.draftedContent.characters)
+
+        coverageAnalysisTask?.cancel()
+        coverageAnalysisTask = Task {
+            do {
+                // Make sure user has stopped typing completely
+                try await Task.sleep(for: .seconds(3))
+
+                isCoverageAnalysisInProgress = true
+                defer { isCoverageAnalysisInProgress = false }
+                document.coverageAnalysis = try await coverageAnalyzer.analyze(draft: plainTextContent)
+            } catch is CancellationError {
+                // User is still typing...
+            } catch {
+                print(error)
+            }
+        }
     }
 
     var body: some View {
@@ -113,34 +149,41 @@ struct DocumentDetailView: View {
                 TextField("Document Title", text: documentName)
                     .font(.largeTitle)
                     .bold()
-                    .popoverTip(
-                        tipGroup.currentTip as? DocumentTitleTip,
-                        arrowEdge: .top
-                    )
             }
+
+            TipView(DraftContentTip())
 
             if let draftedContent {
                 TextEditor(text: draftedContent)
                     .padding(.horizontal, -4)
-                    .popoverTip(
-                        tipGroup.currentTip as? DraftContentTip,
-                        arrowEdge: .bottom
-                    )
+                    .onChange(of: draftedContent.wrappedValue) {
+                        if isEligibleForAnalysis && !isCoverageAnalysisInProgress {
+                            initiateDraftAnalysis()
+                        }
+                    }
             }
         }
         .padding(.horizontal)
         .padding(.top)
         .toolbar {
+            Button("Coverage", systemImage: "chart.bar.fill") {
+                isShowingCoverageAnalysis = true
+
+                if let tip = toolbarTips.currentTip as? CoverageAnalysisTip {
+                    tip.invalidate(reason: .actionPerformed)
+                }
+            }
+
             Button("Show Suggestion Table", systemImage: "info") {
                 isShowingSuggestions = true
 
-                if let tip = tipGroup.currentTip as? SuggestionTableTip {
+                if let tip = toolbarTips.currentTip as? SuggestionTableTip {
                     tip.invalidate(reason: .actionPerformed)
                 }
             }
             .buttonStyle(.plain)
             .popoverTip(
-                tipGroup.currentTip as? SuggestionTableTip,
+                toolbarTips.currentTip as? SuggestionTableTip,
                 arrowEdge: .top
             )
         }
@@ -161,29 +204,75 @@ struct DocumentDetailView: View {
                     }
                 }
                 .padding(.top, 2)
-                .frame(minWidth: 600, minHeight: 600)
+                .frame(minWidth: 800, minHeight: 600)
             } else {
                 ProgressView()
             }
         }
+        .sheet(isPresented: $isShowingCoverageAnalysis) {
+            if let coverageAnalysis = document?.coverageAnalysis, !coverageAnalysis.isEmpty {
+                List {
+                    Section {
+                        ForEach(Array(coverageAnalysis.enumerated()), id: \.offset) { _, analysis in
+                            HStack {
+                                analysis.coverageLevel.label
+                                    .labelStyle(.iconOnly)
+                                    .bold()
+                                Text(analysis.justification)
+                                    .lineLimit(3)
+                            }
+                        }
+                    } header: {
+                        Text("Draft Coverage")
+                            .padding(.top)
+                    }
+                }
+            } else {
+                ContentUnavailableView(
+                    "No Insights Yet",
+                    systemImage: "magnifyingglass",
+                    description: Text("Start writing to see coverage analysis")
+                )
+                .foregroundStyle(.secondary)
+            }
+        }
         .onChange(of: documentId, initial: true) {
-            Task { await fetchDocument() }
+            fetchDocument()
         }
     }
 }
 
 #Preview {
-    @Previewable @Environment(\.modelContext) var context
+    let container = try! ModelContainer(
+        for: Document.self,
+        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
+    )
+    let context = container.mainContext
 
     let doc = Document(
-        name: "Cover Letter 1",
+        name: "Backend Developer",
         jobListingContent: "",
-        jobListingRequirements: [],
+        jobListingRequirements: [
+            Requirement(description: "Strong fundamentals in data structures, networking, and systems", priority: .high),
+            Requirement(description: "Experience with at least one backend language, e.g., Python, Go, Java, Rust", priority: .high),
+            Requirement(description: "Comfort with SQL and basic infrastructure concepts", priority: .medium),
+            Requirement(description: "Experience with distributed systems or high-traffic services", priority: .low),
+            Requirement(description: "Familiarity with Docker and cloud platforms", priority: .low),
+        ],
         resumeContent: "",
-        writingSuggestions: []
+        writingSuggestions: [
+            "Demonstrated strong fundamentals in data structures, networking, and systems by developing a decentralized video calling app using Rust, Tauri, and Iroh, and a Monte Carlo path tracing renderer using C and OpenGL.",
+            "Demonstrated experience with backend languages by building a React/SPFx timesheet tracker and a legal chatbot using FastAPI, React, and RAG.",
+            "Demonstrated comfort with SQL and basic infrastructure concepts by building a React/ SPFx timesheet tracker integrated with SAP-integrated SharePoint and handling data modeling and SharePoint API integration.",
+            "Demonstrated experience with distributed systems by building a real-time multiplayer| typing game using WebSockets and Redis-backed shared state to synchronize game lobbies across multiple Flask servers.",
+            "Demonstrated familiarity with Docker and cloud platforms by containerizing the Blitz Board system using Docker and self-hosting it using Nginx.",
+        ]
     )
     context.insert(doc)
     try? context.save()
 
-    return DocumentDetailView(documentId: doc.id)
+    return NavigationStack {
+        DocumentDetailView(documentId: doc.id)
+            .modelContainer(container)
+    }
 }

@@ -22,7 +22,8 @@ struct ReviewSkillsView: View {
                             skill.description
                         } set: {
                             skills[i].description = $0
-                        })
+                        }
+                    )
                 }
             } header: {
                 Text(
@@ -49,8 +50,9 @@ struct ReviewSkillsView: View {
             Requirement(description: "Interact with multi-disciplinary teams", priority: .medium),
             Requirement(
                 description:
-                    "Be able to effectively communicate and explain technical decisions to non-technical staff",
-                priority: .medium),
+                "Be able to effectively communicate and explain technical decisions to non-technical staff",
+                priority: .medium
+            ),
         ])
     }
 }

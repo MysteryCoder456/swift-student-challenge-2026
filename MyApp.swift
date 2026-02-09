@@ -22,7 +22,7 @@ struct MyApp: App {
                 jobListingContent: "Job Listing",
                 jobListingRequirements: [
                     Requirement(description: "Being good at job", priority: .high),
-                    Requirement(description: "Being job at good", priority: .medium)
+                    Requirement(description: "Being job at good", priority: .medium),
                 ],
                 resumeContent: "John Doe's Resume",
                 writingSuggestions: ["Talk about your success at being good"]
@@ -35,7 +35,7 @@ struct MyApp: App {
                 jobListingContent: "Another Job Listing",
                 jobListingRequirements: [
                     Requirement(description: "Be smart", priority: .high),
-                    Requirement(description: "Do not have skill issues", priority: .low)
+                    Requirement(description: "Do not have skill issues", priority: .low),
                 ],
                 resumeContent: "John Doe's Resume",
                 writingSuggestions: ["Talk about your success at being smart", "Got stellar grades in Calculus 1, 2 and 3, and in linear algebra and matrix class."]
@@ -52,9 +52,9 @@ struct MyApp: App {
                 .modelContainer(modelContainer)
                 .task {
                     do {
-//                        #if DEBUG
-//                            try Tips.resetDatastore()
-//                        #endif
+                        #if DEBUG
+                            try Tips.resetDatastore()
+                        #endif
 
                         try Tips.configure()
                     } catch {
