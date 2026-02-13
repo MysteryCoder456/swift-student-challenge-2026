@@ -154,13 +154,33 @@ struct DocumentDetailView: View {
             TipView(DraftContentTip())
 
             if let draftedContent {
-                TextEditor(text: draftedContent)
-                    .padding(.horizontal, -4)
-                    .onChange(of: draftedContent.wrappedValue) {
-                        if isEligibleForAnalysis && !isCoverageAnalysisInProgress {
-                            initiateDraftAnalysis()
+                ZStack {
+                    TextEditor(text: draftedContent)
+                        .padding(.horizontal, -4)
+                        .onChange(of: draftedContent.wrappedValue) {
+                            if isEligibleForAnalysis && !isCoverageAnalysisInProgress {
+                                initiateDraftAnalysis()
+                            }
                         }
-                    }
+
+                    // Ghost text for calculating layouts
+                    Text(draftedContent.wrappedValue)
+                        .frame(
+                            maxWidth: .greatestFiniteMagnitude,
+                            maxHeight: .greatestFiniteMagnitude,
+                            alignment: .topLeading
+                        )
+                        .padding(.top, 8.5)
+                        .padding(.leading, 1)
+                        .opacity(0)
+                        .allowsHitTesting(false)
+                        .textRenderer(LayoutMeasuringRenderer { rects in
+                            for rect in rects {
+                                debugPrint(rect)
+                            }
+                            print()
+                        })
+                }
             }
         }
         .padding(.horizontal)
