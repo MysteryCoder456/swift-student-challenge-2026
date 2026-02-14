@@ -22,7 +22,7 @@ class Document {
     var writingSuggestions: [String]
 
     var draftedContent: AttributedString
-    var coverageAnalysis: [RequirementCoverage] = []
+    var coverageAnalysis: [CoverageAnalysis] = []
 
     init(
         name: String,

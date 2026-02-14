@@ -112,6 +112,40 @@ struct DocumentDetailView: View {
         (document?.draftedContent.characters.count ?? 0) >= 100
     }
 
+    @ViewBuilder
+    private var editorOverlays: some View {
+        if !lineRects.isEmpty, let analysis = document?.coverageAnalysis {
+            let filteredAnalysis = Array(analysis.enumerated())
+                .filter { _, a in
+                    a.location != nil && a.location! < lineRects.count
+                }
+
+            VStack {
+                ZStack(alignment: .topLeading) {
+                    ForEach(filteredAnalysis, id: \.offset) { i, analysis in
+                        let rect = lineRects[analysis.location!]
+
+                        HStack {
+                            AnalysisOverlay(
+                                analysis,
+                                listIndex: i,
+                                isShowingAnalysisSheet: $isShowingCoverageAnalysis
+                            )
+                            .position(
+                                x: rect.maxX + 16,
+                                y: rect.midY - editorScrollOffset.y
+                            )
+
+                            Spacer()
+                        }
+                    }
+                }
+
+                Spacer()
+            }
+        }
+    }
+
     private func fetchDocument() {
         var query = FetchDescriptor<Document>(predicate: #Predicate { $0.id == documentId })
         query.fetchLimit = 1
@@ -183,42 +217,15 @@ struct DocumentDetailView: View {
                         .textRenderer(LayoutMeasuringRenderer { rects in
                             self.lineRects = rects
                         })
-                        .overlay {
-                            if !lineRects.isEmpty, let analysis = document?.coverageAnalysis {
-                                let filteredAnalysis = analysis.filter {
-                                    $0.location != nil && $0.location! < lineRects.count
-                                }
-
-                                VStack {
-                                    ZStack(alignment: .topLeading) {
-                                        ForEach(filteredAnalysis, id: \.justification) { req in
-                                            let rect = lineRects[req.location!]
-
-                                            HStack {
-                                                Rectangle()
-                                                    .stroke(.red)
-                                                    .offset(
-                                                        x: 0,
-                                                        y: rect.origin.y - editorScrollOffset.y
-                                                    )
-                                                    .frame(width: rect.width, height: rect.height)
-
-                                                Spacer()
-                                            }
-                                        }
-                                    }
-
-                                    Spacer()
-                                }
-                            }
-                        }
+                        .overlay { editorOverlays }
                         .padding(.top, 8.5)
                         .padding(.leading, 1)
                 }
             }
         }
-        .padding(.horizontal)
         .padding(.top)
+        .padding(.horizontal)
+        .padding(.trailing, 24)
         .toolbar {
             Button {
                 isShowingCoverageAnalysis = true
@@ -274,12 +281,15 @@ struct DocumentDetailView: View {
             if let coverageAnalysis = document?.coverageAnalysis, !coverageAnalysis.isEmpty {
                 List {
                     Section {
-                        ForEach(Array(coverageAnalysis.enumerated()), id: \.offset) { _, analysis in
-                            HStack {
+                        ForEach(Array(coverageAnalysis.enumerated()), id: \.offset) { i, analysis in
+                            HStack(alignment: .top) {
                                 analysis.coverageLevel.label
                                     .labelStyle(.iconOnly)
                                     .bold()
-                                Text(analysis.justification)
+                                    .frame(minWidth: 16, alignment: .center)
+                                    .padding(.trailing, 8)
+
+                                Text("\(i + 1). \(analysis.justification)")
                                     .lineLimit(5)
                             }
                         }

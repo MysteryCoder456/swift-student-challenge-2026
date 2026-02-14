@@ -31,7 +31,7 @@ enum CoverageLevel: Codable {
 }
 
 @Generable
-struct RequirementCoverage: Codable {
+struct CoverageAnalysis: Codable {
     @Guide(description: "How well does the cover letter address a requirement.")
     let coverageLevel: CoverageLevel
 
@@ -44,7 +44,7 @@ struct RequirementCoverage: Codable {
 
 @Generable
 struct CoverageAnalyzerResponse {
-    let coverage: [RequirementCoverage]
+    let coverage: [CoverageAnalysis]
 }
 
 final class CoverageAnalyzer {
@@ -87,7 +87,7 @@ final class CoverageAnalyzer {
         modelSession.prewarm()
     }
 
-    func analyze(draft: String) async throws -> [RequirementCoverage] {
+    func analyze(draft: String) async throws -> [CoverageAnalysis] {
         let response = try await modelSession.respond(
             to: "Draft:\n\n\(draft)",
             generating: CoverageAnalyzerResponse.self
