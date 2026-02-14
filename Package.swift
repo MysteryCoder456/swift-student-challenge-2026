@@ -8,13 +8,13 @@ import AppleProductTypes
 import PackageDescription
 
 let package = Package(
-    name: "Swift Challenge 2026",
+    name: "Cover Letter Helper",
     platforms: [
         .iOS("26.0"),
     ],
     products: [
         .iOSApplication(
-            name: "Swift Challenge 2026",
+            name: "Cover Letter Helper",
             targets: ["AppModule"],
             bundleIdentifier: "dev.codeboi.Swift-Challenge-2026",
             teamIdentifier: "U29V6K83J6",
@@ -34,7 +34,8 @@ let package = Package(
             ],
             capabilities: [
                 .fileAccess(.userSelectedFiles, mode: .readOnly),
-            ]
+            ],
+            appCategory: .education
         ),
     ],
     dependencies: [
