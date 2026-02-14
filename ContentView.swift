@@ -90,6 +90,11 @@ struct ContentView: View {
                         .font(.title)
                         .multilineTextAlignment(.center)
 
+                    Text("Make sure to have your resume\ndownloaded as a PDF.")
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.bottom)
+
                     VStack {
                         NavigationLink(
                             "Get Started",
