@@ -38,7 +38,7 @@ struct RequirementCoverage: Codable {
     @Guide(description: "Short, brief justification for why you chose this coverage level.")
     let justification: String
 
-    @Guide(description: "The paragraph that covers this requirement. If this requirement has not been addressed, return 'nil'.")
+    @Guide(description: "Zero-indexed number of the first line that covers this requirement. Include blank lines as a line. If this requirement has not been addressed, return 'nil'.")
     let location: Int?
 }
 

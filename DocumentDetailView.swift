@@ -70,6 +70,9 @@ struct DocumentDetailView: View {
     @State private var coverageAnalysisTask: Task<Void, Never>?
     @State private var isCoverageAnalysisInProgress = false
 
+    @State private var editorScrollOffset: CGPoint = .zero
+    @State private var lineRects: [CGRect] = []
+
     @State private var toolbarTips = TipGroup(.ordered) {
         SuggestionTableTip()
         CoverageAnalysisTip()
@@ -170,16 +173,38 @@ struct DocumentDetailView: View {
                             maxHeight: .greatestFiniteMagnitude,
                             alignment: .topLeading
                         )
-                        .padding(.top, 8.5)
-                        .padding(.leading, 1)
                         .opacity(0)
                         .allowsHitTesting(false)
                         .textRenderer(LayoutMeasuringRenderer { rects in
-                            for rect in rects {
-                                debugPrint(rect)
-                            }
-                            print()
+                            self.lineRects = rects
                         })
+                        .overlay {
+                            if !lineRects.isEmpty, let analysis = document?.coverageAnalysis {
+                                VStack {
+                                    ZStack(alignment: .topLeading) {
+                                        ForEach(analysis.filter { $0.location != nil }, id: \.justification) { req in
+                                            let rect = lineRects[req.location!]
+
+                                            HStack {
+                                                Rectangle()
+                                                    .stroke(.red)
+                                                    .offset(
+                                                        x: 0,
+                                                        y: rect.origin.y + editorScrollOffset.y
+                                                    )
+                                                    .frame(width: rect.width, height: rect.height)
+
+                                                Spacer()
+                                            }
+                                        }
+                                    }
+
+                                    Spacer()
+                                }
+                            }
+                        }
+                        .padding(.top, 8.5)
+                        .padding(.leading, 1)
                 }
             }
         }

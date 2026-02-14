@@ -18,9 +18,7 @@ public struct LayoutMeasuringRenderer: TextRenderer {
         }
 
         // Make measurements after drawing
-        let rects = layout.filter { line in
-            line.typographicBounds.width > 0
-        }.map { line in
+        let rects = layout.map { line in
             return line.typographicBounds.rect
         }
 
