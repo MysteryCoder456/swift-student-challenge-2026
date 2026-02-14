@@ -180,9 +180,13 @@ struct DocumentDetailView: View {
                         })
                         .overlay {
                             if !lineRects.isEmpty, let analysis = document?.coverageAnalysis {
+                                let filteredAnalysis = analysis.filter {
+                                    $0.location != nil && $0.location! < lineRects.count
+                                }
+
                                 VStack {
                                     ZStack(alignment: .topLeading) {
-                                        ForEach(analysis.filter { $0.location != nil }, id: \.justification) { req in
+                                        ForEach(filteredAnalysis, id: \.justification) { req in
                                             let rect = lineRects[req.location!]
 
                                             HStack {
