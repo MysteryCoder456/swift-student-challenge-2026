@@ -158,13 +158,16 @@ struct DocumentDetailView: View {
 
             if let draftedContent {
                 ZStack {
-                    TextEditor(text: draftedContent)
-                        .padding(.horizontal, -4)
-                        .onChange(of: draftedContent.wrappedValue) {
-                            if isEligibleForAnalysis && !isCoverageAnalysisInProgress {
-                                initiateDraftAnalysis()
-                            }
+//                    TextEditor(text: draftedContent)
+                    ScrollTrackingTextEditor(text: draftedContent) { offset in
+                        editorScrollOffset = offset
+                    }
+                    .padding(.horizontal, -4)
+                    .onChange(of: draftedContent.wrappedValue) {
+                        if isEligibleForAnalysis && !isCoverageAnalysisInProgress {
+                            initiateDraftAnalysis()
                         }
+                    }
 
                     // Ghost text for calculating layouts
                     Text(draftedContent.wrappedValue)
@@ -194,7 +197,7 @@ struct DocumentDetailView: View {
                                                     .stroke(.red)
                                                     .offset(
                                                         x: 0,
-                                                        y: rect.origin.y + editorScrollOffset.y
+                                                        y: rect.origin.y - editorScrollOffset.y
                                                     )
                                                     .frame(width: rect.width, height: rect.height)
 
