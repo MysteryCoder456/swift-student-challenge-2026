@@ -65,10 +65,10 @@ final class CoverageAnalyzer {
             """
 
             """
-            For each requirement, also provide a short justification explaining WHY you chose that level.
+            For each requirement, also provide a short justification explaining WHY you chose that level and a brief suggestion to improve in one sentence.
             The justification must reference specific words, phrases, or ideas from the cover letter and requirements.
             Omit the sentence subject when writing justifications, i.e., do NOT start them with "The cover letter ...".
-            Do NOT critique writing quality or suggest improvements.
+            Do NOT critique writing quality.
             """
 
             """

@@ -136,6 +136,8 @@ struct DocumentDetailView: View {
                 try await Task.sleep(for: .seconds(3))
 
                 isCoverageAnalysisInProgress = true
+                document.coverageAnalysis = []
+
                 defer { isCoverageAnalysisInProgress = false }
                 document.coverageAnalysis = try await coverageAnalyzer.analyze(draft: plainTextContent)
             } catch is CancellationError {
@@ -218,13 +220,20 @@ struct DocumentDetailView: View {
         .padding(.horizontal)
         .padding(.top)
         .toolbar {
-            Button("Coverage", systemImage: "chart.bar.fill") {
+            Button {
                 isShowingCoverageAnalysis = true
 
                 if let tip = toolbarTips.currentTip as? CoverageAnalysisTip {
                     tip.invalidate(reason: .actionPerformed)
                 }
+            } label: {
+                if isCoverageAnalysisInProgress {
+                    ProgressView()
+                } else {
+                    Label("Coverage", systemImage: "chart.bar.fill")
+                }
             }
+            .disabled(isCoverageAnalysisInProgress)
 
             Button("Show Suggestion Table", systemImage: "info") {
                 isShowingSuggestions = true
@@ -244,11 +253,11 @@ struct DocumentDetailView: View {
                 Table(of: SuggestionTableData.self) {
                     TableColumn("Skill") { data in
                         Text(data.skill.description)
-                            .lineLimit(5)
+                            .lineLimit(7)
                     }
                     TableColumn("Writing Suggestion") { data in
                         Text(data.suggestion)
-                            .lineLimit(5)
+                            .lineLimit(7)
                     }
                 } rows: {
                     ForEach(tableRows) { data in
@@ -271,7 +280,7 @@ struct DocumentDetailView: View {
                                     .labelStyle(.iconOnly)
                                     .bold()
                                 Text(analysis.justification)
-                                    .lineLimit(3)
+                                    .lineLimit(5)
                             }
                         }
                     } header: {
