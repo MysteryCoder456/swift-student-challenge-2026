@@ -34,7 +34,7 @@ struct ScrollTrackingTextEditor: UIViewRepresentable {
         return textView
     }
 
-    func updateUIView(_ uiView: UITextView, context: Context) {
+    func updateUIView(_ uiView: UITextView, context _: Context) {
         let mutable = NSMutableAttributedString(attributedString: NSAttributedString(text))
 
         mutable.addAttribute(

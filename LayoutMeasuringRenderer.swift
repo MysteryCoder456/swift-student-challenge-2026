@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  LayoutMeasuringRenderer.swift
 //  Swift Challenge 2026
 //
 //  Created by Rehatbir Singh on 2/13/26.
@@ -19,7 +19,7 @@ public struct LayoutMeasuringRenderer: TextRenderer {
 
         // Make measurements after drawing
         let rects = layout.map { line in
-            return line.typographicBounds.rect
+            line.typographicBounds.rect
         }
 
         onMeasured(rects)
