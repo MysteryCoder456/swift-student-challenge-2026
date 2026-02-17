@@ -86,7 +86,7 @@ struct ContentView: View {
         .sheet(isPresented: $creationEnvironment.isShowingWelcome) {
             NavigationStack(path: $creationEnvironment.navPath) {
                 VStack {
-                    Text("Welcome to\nCover Letter Helper")
+                    Text("Welcome to\nClearLetter")
                         .font(.title)
                         .multilineTextAlignment(.center)
 

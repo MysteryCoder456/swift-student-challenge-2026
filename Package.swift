@@ -8,15 +8,15 @@ import AppleProductTypes
 import PackageDescription
 
 let package = Package(
-    name: "Cover Letter Helper",
+    name: "ClearLetter",
     platforms: [
         .iOS("26.0"),
     ],
     products: [
         .iOSApplication(
-            name: "Cover Letter Helper",
+            name: "ClearLetter",
             targets: ["AppModule"],
-            bundleIdentifier: "dev.codeboi.Swift-Challenge-2026",
+            bundleIdentifier: "dev.codeboi.clearletter",
             teamIdentifier: "U29V6K83J6",
             displayVersion: "1.0",
             bundleVersion: "1",
