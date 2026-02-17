@@ -19,7 +19,7 @@ let package = Package(
             bundleIdentifier: "dev.codeboi.Swift-Challenge-2026",
             teamIdentifier: "U29V6K83J6",
             displayVersion: "1.0",
-            bundleVersion: "3",
+            bundleVersion: "1",
             appIcon: .placeholder(icon: .pencil),
             accentColor: .presetColor(.mint),
             supportedDeviceFamilies: [
