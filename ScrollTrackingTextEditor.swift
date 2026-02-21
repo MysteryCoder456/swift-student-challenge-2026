@@ -22,10 +22,13 @@ struct ScrollTrackingTextEditor: UIViewRepresentable {
         textView.delegate = context.coordinator
         textView.isScrollEnabled = true
         textView.backgroundColor = .clear
+        textView.textColor = .label
 
         // 1. System body font, matches SwiftUI TextEditor
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         textView.adjustsFontForContentSizeCategory = true
+        textView.typingAttributes[.font] = UIFont.preferredFont(forTextStyle: .body)
+        textView.typingAttributes[.foregroundColor] = UIColor.label
 
         // 2. Match internal padding
         textView.textContainerInset = UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0)
@@ -40,6 +43,11 @@ struct ScrollTrackingTextEditor: UIViewRepresentable {
         mutable.addAttribute(
             .font,
             value: UIFont.preferredFont(forTextStyle: .body),
+            range: NSRange(location: 0, length: mutable.length)
+        )
+        mutable.addAttribute(
+            .foregroundColor,
+            value: UIColor.label,
             range: NSRange(location: 0, length: mutable.length)
         )
 

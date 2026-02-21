@@ -223,7 +223,6 @@ struct DocumentDetailView: View {
                 }
             }
         }
-        .padding(.top)
         .padding(.horizontal)
         .padding(.trailing, 24)
         .toolbar {
