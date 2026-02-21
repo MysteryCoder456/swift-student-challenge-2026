@@ -5,7 +5,6 @@
 //  Created by Rehatbir Singh on 1/24/26.
 //
 
-import FilePicker
 import PDFKit
 import SwiftUI
 
@@ -58,12 +57,13 @@ struct ResumeView: View {
         .alert("Oops...", isPresented: $isShowingAlert) {} message: {
             Text(alertContent)
         }
-        .sheet(isPresented: $isShowingFilePicker) {
-            FilePickerUIRepresentable(
-                types: [.pdf],
-                allowMultiple: false,
-                onPicked: onResumePicked
-            )
+        .fileImporter(
+            isPresented: $isShowingFilePicker,
+            allowedContentTypes: [.pdf],
+            allowsMultipleSelection: false
+        ) { result in
+            guard let urls = try? result.get() else { return }
+            onResumePicked(urls)
         }
     }
 }
