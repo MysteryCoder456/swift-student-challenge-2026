@@ -15,7 +15,6 @@ struct ResumeView: View {
     @State private var isShowingAlert = false
     @State private var alertContent = ""
 
-    // FIXME: FilePicker callback isn't called on macOS
     private func onResumePicked(_ urls: [URL]) {
         guard let url = urls.first else { return }
         guard let doc = PDFDocument(url: url) else {
