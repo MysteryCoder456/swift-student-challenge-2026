@@ -27,6 +27,7 @@ struct AnalysisOverlay: View {
             analysis.coverageLevel.label
                 .font(.system(size: 12))
                 .labelStyle(.iconOnly)
+                .bold()
 //                .padding(2)
         }
         .buttonStyle(.glass)
