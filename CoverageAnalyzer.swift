@@ -49,7 +49,6 @@ struct CoverageAnalyzerResponse {
 
 final class CoverageAnalyzer {
     private let modelInstructions: Instructions
-    private let modelSession: LanguageModelSession
 
     init(jobRequirements: [Requirement]) {
         modelInstructions = Instructions {
@@ -82,12 +81,10 @@ final class CoverageAnalyzer {
             "Job requirements:"
             jobRequirements
         }
-
-        modelSession = LanguageModelSession(instructions: modelInstructions)
-        modelSession.prewarm()
     }
 
     func analyze(draft: String) async throws -> [CoverageAnalysis] {
+        let modelSession = LanguageModelSession(instructions: modelInstructions)
         let response = try await modelSession.respond(
             to: "Draft:\n\n\(draft)",
             generating: CoverageAnalyzerResponse.self

@@ -119,22 +119,26 @@ struct DocumentDetailView: View {
                 .filter { _, a in
                     a.location != nil && a.location! < lineRects.count
                 }
+            var occupiedPositions: Set<CGPoint> = []
 
             VStack {
                 ZStack(alignment: .topLeading) {
                     ForEach(filteredAnalysis, id: \.offset) { i, analysis in
                         let rect = lineRects[analysis.location!]
 
-                        HStack {
+                        var position = CGPoint(x: rect.maxX + 16, y: rect.midY - editorScrollOffset.y)
+                        while occupiedPositions.contains(position) {
+                            position.x += 28
+                        }
+                        occupiedPositions.insert(position)
+
+                        return HStack {
                             AnalysisOverlay(
                                 analysis,
                                 listIndex: i,
                                 isShowingAnalysisSheet: $isShowingCoverageAnalysis
                             )
-                            .position(
-                                x: rect.maxX + 16,
-                                y: rect.midY - editorScrollOffset.y
-                            )
+                            .position(position)
 
                             Spacer()
                         }
@@ -224,7 +228,7 @@ struct DocumentDetailView: View {
             }
         }
         .padding(.horizontal)
-        .padding(.trailing, 24)
+        .padding(.trailing, 64)
         .toolbar {
             Button {
                 isShowingCoverageAnalysis = true
