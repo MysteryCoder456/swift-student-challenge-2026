@@ -47,6 +47,17 @@ struct ContentView: View {
 
     @Query(sort: \Document.createdOn, order: .reverse) private var documents: [Document]
     @State private var selectedDocumentId: Document.ID?
+    @State private var searchText: String = ""
+
+    private var filteredDocuments: [Document] {
+        let trimmedSearchText = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !trimmedSearchText.isEmpty else { return documents }
+
+        return documents.filter { doc in
+            let draftedContent = String(doc.draftedContent.characters)
+            return doc.name.lowercased().contains(trimmedSearchText) || draftedContent.lowercased().contains(trimmedSearchText)
+        }
+    }
 
     var body: some View {
         NavigationSplitView {
@@ -55,7 +66,7 @@ struct ContentView: View {
                     ContentUnavailableView("No Documents Found", systemImage: "document.fill")
                         .foregroundStyle(.secondary)
                 } else {
-                    List(documents, selection: $selectedDocumentId) { doc in
+                    List(filteredDocuments, selection: $selectedDocumentId) { doc in
                         VStack(alignment: .leading) {
                             Text(doc.name)
                             Text(doc.createdOn.formatted())
@@ -68,6 +79,7 @@ struct ContentView: View {
                             }
                         }
                     }
+                    .searchable(text: $searchText, prompt: "Search Letters")
                 }
             }
             .toolbar {
