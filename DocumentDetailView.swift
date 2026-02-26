@@ -240,6 +240,10 @@ struct DocumentDetailView: View {
                 }
             }
             .disabled(isCoverageAnalysisInProgress)
+            .popoverTip(
+                toolbarTips.currentTip as? CoverageAnalysisTip,
+                arrowEdge: .top
+            )
 
             Button("Show Suggestion Table", systemImage: "info") {
                 isShowingSuggestions = true
