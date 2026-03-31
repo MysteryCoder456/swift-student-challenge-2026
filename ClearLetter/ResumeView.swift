@@ -7,6 +7,7 @@
 
 import PDFKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ResumeView: View {
     @EnvironmentObject private var creationEnvironment: CreationEnvironment

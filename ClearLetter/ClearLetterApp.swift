@@ -1,9 +1,16 @@
-import SwiftData
+//
+//  ClearLetterApp.swift
+//  ClearLetter
+//
+//  Created by Rehatbir Singh on 3/30/26.
+//
+
 import SwiftUI
+import SwiftData
 import TipKit
 
 @main
-struct MyApp: App {
+struct ClearLetterApp: App {
     private let modelContainer: ModelContainer
 
     init() {

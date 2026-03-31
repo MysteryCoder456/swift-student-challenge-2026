@@ -1,5 +1,13 @@
+//
+//  ContentView.swift
+//  ClearLetter
+//
+//  Created by Rehatbir Singh on 3/30/26.
+//
+
 import SwiftData
 import SwiftUI
+import Combine
 
 class CreationEnvironment: ObservableObject {
     @AppStorage("showing.welcome") var isShowingWelcome: Bool = false
